@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  api:
+    container_name: webtruyen-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - mongo
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - webtruyen
+    restart: unless-stopped
+
+  mongo:
+    container_name: webtruyen-mongo
+    image: mongo:6
+    ports:
+      - "27017:27017"
+    command: >
+      mongod --replSet rs0 --bind_ip_all
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - webtruyen
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - ./docker/redis/data:/data
+    networks:
+      - webtruyen
+
+volumes:
+  mongo_data:
+
+
+networks:
+  webtruyen:
+    driver: bridge
